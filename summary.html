@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>OINK Summary</title>
+    <style>
+        body {
+            font-family: Arial;
+            background-color: #ffe6f0;
+        }
+
+        .oink-box {
+            width: 500px;
+            margin: auto;
+            background: #e6ffe6;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="oink-box">
+        <h2>OINK Order Summary 🐷</h2>
+        <p id="happy-pig-output"></p>
+    </div>
+
+    <script>
+
+        function getCookie(name) {
+            let cookies = document.cookie.split("; ");
+            for (let i = 0; i < cookies.length; i++) {
+                let parts = cookies[i].split("=");
+                if (parts[0] === name) {
+                    return decodeURIComponent(parts[1]);
+                }
+            }
+            return "";
+        }
+
+        let name = getCookie("oinkCustomer");
+        let variant = localStorage.getItem("oinkVariant");
+        let quantity = localStorage.getItem("oinkQty");
+        let pickup = localStorage.getItem("oinkPickup");
+        let address = localStorage.getItem("oinkAddress");
+
+        if (!variant || !quantity) {
+            document.getElementById("happy-pig-output").innerHTML = "🐷 No order found.";
+        } else {
+            let parts = variant.split("|");
+            let productName = parts[0];
+            let price = parseInt(parts[1]);
+
+            let total = price * quantity;
+
+            let output = `
+    🐷 Name: ${name} <br>
+    🌸 Product: ${productName} <br>
+    📦 Quantity: ${quantity} <br>
+    💰 Total: PHP ${total} <br>
+    🚚 Pickup: ${pickup} <br>
+  `;
+
+            if (pickup === "Delivery") {
+                output += `📍 Address: ${address} <br>`;
+            }
+
+            output += "<br>🐷 Thank you for ordering OINK!";
+
+            document.getElementById("happy-pig-output").innerHTML = output;
+        }
+
+    </script>
+
+</body>
+
+</html>

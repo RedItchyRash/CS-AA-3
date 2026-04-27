@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>OINK Pre-Order</title>
+    <style>
+        body {
+            font-family: Arial;
+            background-color: #ffe6f0;
+        }
+
+        .oink-box {
+            width: 500px;
+            margin: auto;
+            background: #e6ffe6;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 50px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        input,
+        select {
+            width: 95%;
+            padding: 8px;
+            margin: 8px 0;
+        }
+
+        #sniff-agree {
+            width: auto;
+        }
+
+        button {
+            padding: 10px;
+            width: 100%;
+            margin-top: 5px;
+            background-color: #ff99cc;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #ff66b2;
+        }
+
+        .oink-error {
+            color: red;
+            margin-bottom: 10px;
+            min-height: 18px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="oink-box">
+        <h2>OINK Pre-Order Form 🐷</h2>
+
+        <p> <!-- Introduction -->
+            The Olfactory iNhalation Kit (OINK) is a modernized steam inhalation device focusing on health and wellness.
+            It simplifies traditional "tuob" with a safe, controlled delivery system for herbal vapors. Experience deep
+            respiratory relief with our ergonomic and portable kit. Support your health goals with this innovative
+            fusion of tradition and tech. <br> Pre-order now to be among the first to experience the benefits of OINK! 🐽
+        </p>
+
+        <div id="angry-pig-msg" class="oink-error"></div>
+
+        <form onsubmit="return oinkSubmitMagic()"> <!-- FORMSSS -->
+
+            <label>Name:</label>
+            <input type="text" id="sniffer-name">
+
+            <label>Product:</label>
+            <select id="scent-choice">
+                <option value="">Select</option>
+                <option value="Starter Kit|150">Starter Kit (PHP 150)</option>
+                <option value="Premium Kit|250">Premium Kit (PHP 250)</option>
+            </select>
+
+            <label>Quantity:</label>
+            <input type="number" id="oink-amount">
+
+            <label>Pickup Method:</label>
+            <select id="delivery-oink">
+                <option value="">Select</option>
+                <option value="Delivery">Delivery</option>
+                <option value="Meetup">Meetup</option>
+            </select>
+
+            <label>Address (for delivery only):</label>
+            <input type="text" id="piggy-address">
+
+            <label>
+                <input type="checkbox" id="sniff-agree"> I accept the terms and conditions.
+            </label>
+
+            <br><br>
+
+            <button type="button" onclick="reviveOldOink()">Load Previous Order</button>
+            <button type="submit">Submit</button>
+
+        </form>
+    </div>
+
+    <script>
+
+        function setCookie(name, value, maxAge) { 
+            document.cookie = name + "=" + encodeURIComponent(value) + "; max-age=" + maxAge + "; path=/"; //enocdeURIComponent to handle special characters heh
+        }
+
+        function getCookie(name) {
+            let cookies = document.cookie.split("; ");
+            for (let i = 0; i < cookies.length; i++) {
+                let parts = cookies[i].split("=");
+                if (parts[0] === name) {
+                    return decodeURIComponent(parts[1]);
+                }
+            }
+            return "";
+        }
+
+        function oinkSubmitMagic() { // Validation and storage...
+            let errors = [];
+
+            let name = document.getElementById("sniffer-name").value.trim();
+            let variant = document.getElementById("scent-choice").value;
+            let quantity = document.getElementById("oink-amount").value;
+            let pickup = document.getElementById("delivery-oink").value;
+            let address = document.getElementById("piggy-address").value.trim();
+            let terms = document.getElementById("sniff-agree").checked;
+
+            if (name === "") errors.push("Name");
+            if (variant === "") errors.push("Product");
+            if (quantity === "" || quantity <= 0) errors.push("Valid Quantity");
+            if (pickup === "") errors.push("Pickup Method");
+            if (!terms) errors.push("Accept Terms");
+
+            if (pickup === "Delivery" && address === "") {
+                errors.push("Address");
+            }
+
+            if (errors.length > 0) {
+                document.getElementById("angry-pig-msg").innerHTML =
+                    "🐷 Oink! Missing: " + errors.join(", ");
+                return false;
+            }
+
+            setCookie("oinkCustomer", name, 3600); // Store name in cookie for 1 hour
+
+            localStorage.setItem("oinkVariant", variant);
+            localStorage.setItem("oinkQty", quantity);
+            localStorage.setItem("oinkPickup", pickup);
+            localStorage.setItem("oinkAddress", address);
+
+            window.location.href = "summary.html";
+            return false;
+        }
+
+        function reviveOldOink() { // Load previous order data into form
+            let name = getCookie("oinkCustomer");
+            let variant = localStorage.getItem("oinkVariant");
+            let quantity = localStorage.getItem("oinkQty");
+            let pickup = localStorage.getItem("oinkPickup");
+            let address = localStorage.getItem("oinkAddress");
+
+            if (!name && !variant && !quantity) {
+                document.getElementById("angry-pig-msg").innerHTML =
+                    "🐷 No previous oink found!";
+                return;
+            }
+
+            document.getElementById("sniffer-name").value = name || ""; // Pre-fill form with previous order data heh
+            document.getElementById("scent-choice").value = variant || "";
+            document.getElementById("oink-amount").value = quantity || "";
+            document.getElementById("delivery-oink").value = pickup || "";
+            document.getElementById("piggy-address").value = address || "";
+
+            document.getElementById("angry-pig-msg").innerHTML =
+                "🐷 Previous order revived!";
+        }
+
+    </script>
+
+</body>
+
+</html>
